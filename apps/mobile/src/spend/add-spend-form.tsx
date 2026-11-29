@@ -5,11 +5,12 @@ import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { amountText } from '@/budgets/budget-amount-editor';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { KeyboardAwareScrollView } from '@/components/keyboard-aware-scroll-view';
 import { TextField } from '@/components/text-field';
 import { useHousehold } from '@/household/household-context';
 import { goBackOrHome } from '@/layout/back-button';
@@ -253,7 +254,7 @@ export function AddSpendForm({ now = () => new Date() }: { now?: () => Date }) {
   );
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {pending ? <Stack.Screen options={{ title: 'Edit waiting spend' }} /> : null}
       {edit ? <Stack.Screen options={{ title: 'Edit spend' }} /> : null}
       <View style={styles.section}>
@@ -346,7 +347,7 @@ export function AddSpendForm({ now = () => new Date() }: { now?: () => Date }) {
         </AppText>
       ) : null}
       <Button label={saving ? 'Saving…' : 'Save spend'} variant="primary" icon="check" busy={saving} onPress={() => void save()} />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

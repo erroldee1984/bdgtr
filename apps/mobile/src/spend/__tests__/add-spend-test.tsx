@@ -1,8 +1,8 @@
 /** Add spend (docs/PLAN.md §6.3): the real form against a fake server. */
-import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { renderRouter } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ApiError } from '@/lib/api-error';
 import { AddSpendForm } from '@/spend/add-spend-form';
@@ -40,14 +40,22 @@ jest.mock('@/lib/api', () => ({
 }));
 
 const cat = (id: string, name: string, recentUseCount: number, isRemoved = false) => ({
-  id: id.repeat(24), name, icon: 'cart', colour: '#4ADE80', defaultBudgetMinor: 0, isRemoved, recentUseCount,
+  id: id.repeat(24),
+  name,
+  icon: 'cart',
+  colour: '#4ADE80',
+  defaultBudgetMinor: 0,
+  isRemoved,
+  recentUseCount,
 });
 const NOW = new Date('2026-11-25T02:00:00.000Z'); // Wed 25 Nov, 10:00 Manila
 const now = () => NOW;
 
 beforeEach(() => {
   mockRole = 'member';
-  mockCategories.mockReset().mockResolvedValue([cat('a', 'Groceries', 1), cat('b', 'Transport', 5), cat('c', 'Old', 9, true), cat('d', 'Bills', 1)]);
+  mockCategories
+    .mockReset()
+    .mockResolvedValue([cat('a', 'Groceries', 1), cat('b', 'Transport', 5), cat('c', 'Old', 9, true), cat('d', 'Bills', 1)]);
   mockCreate.mockReset().mockResolvedValue({ transaction: {}, alerts: [] });
   mockShow.mockClear();
   mockCreateCategory.mockReset().mockImplementation(async (_t: unknown, _h: string, input: { name: string }) => ({
@@ -139,7 +147,13 @@ describe('Add spend', () => {
     const waiting = {
       clientId: '00000000-0000-4000-8000-00000000abcd',
       householdId: 'h1',
-      input: { clientId: '00000000-0000-4000-8000-00000000abcd', date: '2026-11-24', categoryId: 'b'.repeat(24), amountMinor: 50_000, description: 'Jeep' },
+      input: {
+        clientId: '00000000-0000-4000-8000-00000000abcd',
+        date: '2026-11-24',
+        categoryId: 'b'.repeat(24),
+        amountMinor: 50_000,
+        description: 'Jeep',
+      },
       savedAt: '',
       attempts: 0,
       state: 'pending',
@@ -173,7 +187,10 @@ describe('Add spend', () => {
         await fireEvent.changeText(amount, '650');
         await fireEvent.press(screen.getByText('Save spend'));
         await screen.findByText('Dashboard');
-        expect(editPending).toHaveBeenCalledWith(waiting.clientId, expect.objectContaining({ clientId: waiting.clientId, amountMinor: 65_000, date: '2026-11-24' }));
+        expect(editPending).toHaveBeenCalledWith(
+          waiting.clientId,
+          expect.objectContaining({ clientId: waiting.clientId, amountMinor: 65_000, date: '2026-11-24' }),
+        );
         expect(mockShow).toHaveBeenCalledWith(expect.objectContaining({ title: 'Changes saved on this phone' }));
         expect(mockCreate).not.toHaveBeenCalled();
       } finally {
@@ -207,7 +224,11 @@ describe('Add spend', () => {
       await fillAndSave();
       await screen.findByText('Dashboard');
       expect(saveSpend).toHaveBeenCalledWith('h1', expect.objectContaining({ amountMinor: 123_450 }));
-      expect(mockShow).toHaveBeenCalledWith({ level: 'near', title: 'Saved on this phone', body: "You're offline. It will be sent when you're back online." });
+      expect(mockShow).toHaveBeenCalledWith({
+        level: 'near',
+        title: 'Saved on this phone',
+        body: "You're offline. It will be sent when you're back online.",
+      });
       expect(mockCreate).not.toHaveBeenCalled();
     } finally {
       mockOutbox = null;
@@ -217,7 +238,11 @@ describe('Add spend', () => {
   it('categories: most used first, removed ones not offered', async () => {
     await open();
     const group = await screen.findByLabelText('Category');
-    expect(within(group).getAllByRole('radio').map((r) => r.props.accessibilityLabel)).toEqual(['Transport', 'Bills', 'Groceries']);
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map((r) => r.props.accessibilityLabel),
+    ).toEqual(['Transport', 'Bills', 'Groceries']);
   });
 
   it('saves today, in centavos, with a UUID clientId, then goes back', async () => {
@@ -323,15 +348,39 @@ describe('Add spend', () => {
     mockCreate.mockResolvedValue({
       transaction: {},
       alerts: [
-        { id: 'x', yearMonth: '2026-11', level: 'over', categoryId: 'c', title: 'Over budget · Transport', body: 'Home household is over its ₱2,000 Transport budget by ₱100', triggeredBy: null, createdAt: '2026-11-25T02:00:00.000Z', unread: true },
-        { id: 'y', yearMonth: '2026-11', level: 'near', categoryId: null, title: 'Nearly at the monthly budget', body: 'Home household has used 91% of its ₱40,000 monthly budget', triggeredBy: null, createdAt: '2026-11-25T02:00:00.000Z', unread: true },
+        {
+          id: 'x',
+          yearMonth: '2026-11',
+          level: 'over',
+          categoryId: 'c',
+          title: 'Over budget · Transport',
+          body: 'Home household is over its ₱2,000 Transport budget by ₱100',
+          triggeredBy: null,
+          createdAt: '2026-11-25T02:00:00.000Z',
+          unread: true,
+        },
+        {
+          id: 'y',
+          yearMonth: '2026-11',
+          level: 'near',
+          categoryId: null,
+          title: 'Nearly at the monthly budget',
+          body: 'Home household has used 91% of its ₱40,000 monthly budget',
+          triggeredBy: null,
+          createdAt: '2026-11-25T02:00:00.000Z',
+          unread: true,
+        },
       ],
     });
     await open();
     await fillAndSave();
     await screen.findByText('Dashboard');
     expect(mockShow.mock.calls.map((c) => c[0].level)).toEqual(['over', 'near']);
-    expect(mockShow).toHaveBeenCalledWith({ level: 'over', title: 'Over budget · Transport', body: 'Home household is over its ₱2,000 Transport budget by ₱100' });
+    expect(mockShow).toHaveBeenCalledWith({
+      level: 'over',
+      title: 'Over budget · Transport',
+      body: 'Home household is over its ₱2,000 Transport budget by ₱100',
+    });
   });
 
   it('no alerts: no toast', async () => {
@@ -374,7 +423,7 @@ describe('Add spend: quick add a category', () => {
     expect(screen.getByLabelText('Groceries')).toBeChecked();
   });
 
-  it('a removed category\'s name can be reused (it is not offered, so a new one is made)', async () => {
+  it("a removed category's name can be reused (it is not offered, so a new one is made)", async () => {
     mockRole = 'owner';
     await open();
     await quickAdd('Old');
@@ -432,3 +481,32 @@ async function fireAmountAndSave() {
   await fireEvent.press(screen.getByText('Save spend'));
   await screen.findByText('Dashboard');
 }
+
+describe('Add spend with the on-screen keyboard open', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  // Regression: on the phone the keyboard covered the Description field, so you couldn't
+  // see what you typed (the app is edge-to-edge, so the window no longer shrinks for it).
+  it('the Description field is scrolled up above the keyboard', async () => {
+    type Measure = (cb: (x: number, y: number, w: number, h: number) => void) => void;
+    const shows: ((e: { endCoordinates: { screenY: number } }) => void)[] = [];
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, handler: (typeof shows)[number]) => {
+      if (event.endsWith('Show')) shows.push(handler);
+      return { remove: () => {} };
+    }) as never);
+    // Window 800 tall, the form fills it from y=56 (below the header); Description at y=620.
+    jest
+      .spyOn((View as unknown as { prototype: { measureInWindow: Measure } }).prototype, 'measureInWindow')
+      .mockImplementation((cb) => cb(0, 56, 360, 744));
+    jest
+      .spyOn(TextInput.State, 'currentlyFocusedInput')
+      .mockReturnValue({ measureInWindow: ((cb) => cb(24, 620, 312, 48)) as Measure } as never);
+    await open();
+    const description = await screen.findByLabelText('Description (optional)');
+    await act(() => shows.forEach((h) => h({ endCoordinates: { screenY: 450 } })));
+
+    const paddings: unknown[] = [];
+    for (let n = description.parent; n; n = n.parent) paddings.push(StyleSheet.flatten(n.props.style)?.paddingBottom);
+    expect(paddings).toContain(350); // the scroll area now ends at the keyboard's top (56 + 744 − 450)
+  });
+});

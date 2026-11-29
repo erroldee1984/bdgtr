@@ -1,10 +1,11 @@
 import { useAuth } from '@clerk/expo';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
+import { KeyboardAwareScrollView } from '@/components/keyboard-aware-scroll-view';
 import { RequireSignIn } from '@/components/require-sign-in';
 import { TextField } from '@/components/text-field';
 import { useHousehold } from '@/household/household-context';
@@ -64,16 +65,13 @@ function CreateHousehold() {
   }
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       style={styles.scroll}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxl }]}
-      keyboardShouldPersistTaps="handled"
     >
       <View style={styles.column} role="main">
         <AppText variant="headline">{isAdditional ? 'Create another household' : 'Create your household'}</AppText>
-        <AppText tone="secondary">
-          You&apos;ll be its House Owner. You can invite others and change these later.
-        </AppText>
+        <AppText tone="secondary">You&apos;ll be its House Owner. You can invite others and change these later.</AppText>
 
         <View style={styles.form}>
           <TextField
@@ -127,7 +125,7 @@ function CreateHousehold() {
           ) : null}
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
