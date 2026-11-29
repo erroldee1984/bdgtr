@@ -1,8 +1,9 @@
 import type { ReactNode, RefObject } from 'react';
-import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
+import { KeyboardAwareScrollView } from '@/components/keyboard-aware-scroll-view';
 import { usesNavRail, useWindowClass } from '@/layout/window-class';
 import { OfflineBanner } from '@/offline/offline-banner';
 import { colors, MAX_CONTENT_WIDTH, spacing } from '@/theme/tokens';
@@ -17,7 +18,8 @@ interface ScreenProps {
 
 /**
  * Standard screen: scrolls (so 200% font size never clips content), respects
- * safe areas / camera cut-outs, and caps the content width on large screens.
+ * safe areas / camera cut-outs, keeps the field being typed in above the
+ * on-screen keyboard, and caps the content width on large screens.
  */
 export function Screen({ title, subtitle, children, scrollRef }: ScreenProps) {
   const insets = useSafeAreaInsets();
@@ -25,7 +27,7 @@ export function Screen({ title, subtitle, children, scrollRef }: ScreenProps) {
   const horizontal = windowClass === 'compact' ? spacing.lg : spacing.xxl;
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       ref={scrollRef}
       style={styles.scroll}
       contentContainerStyle={[
@@ -50,7 +52,7 @@ export function Screen({ title, subtitle, children, scrollRef }: ScreenProps) {
           {children}
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
