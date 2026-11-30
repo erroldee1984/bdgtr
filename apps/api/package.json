@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@bdgtr/shared": "workspace:*",
-    "@clerk/backend": "^3.31.4",
+    "@clerk/backend": "^3.33.1",
     "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.21",
+    "hono": "^4.13.23",
     "mongodb": "^7.9.1",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
