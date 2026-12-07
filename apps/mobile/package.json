@@ -4,7 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@bdgtr/shared": "workspace:*",
-    "@clerk/expo": "^4.17.4",
+    "@clerk/expo": "^4.18.1",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/poppins": "^0.4.1",
     "@expo/vector-icons": "^15.1.1",
